@@ -1,0 +1,4 @@
+build/
+firebase.json
+.firebase/
+*.log
