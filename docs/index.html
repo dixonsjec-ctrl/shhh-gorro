@@ -86,7 +86,7 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
 <section id="title" class="scr">
   <h1>Shhh, Gorro’s asleep</h1>
   <p id="dare" hidden></p>
-  <div class="row"><button id="bPlay" class="go">Sneak in</button><button id="bHow" class="quiet">How to play</button><button id="bGift" class="txt" hidden>Play Santa for the maker</button></div>
+  <div class="row"><button id="bPlay" class="go">Sneak in</button><button id="bHow" class="quiet">How to play</button><button id="bGift" class="txt" hidden>Fill Dixon’s stocking</button></div>
 </section>
 <button id="skip" class="quiet" hidden>Skip</button>
 
@@ -102,7 +102,7 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
   <h2 id="rank"></h2><div id="big">0</div><div id="bestL"></div>
   <div id="stats"></div>
   <div class="row"><button id="bAgain" class="go">Sneak in again</button></div>
-  <button id="bGift2"><canvas id="gIco" width="88" height="88" aria-hidden="true"></canvas><span><b>Your turn to play Santa</b>Pick a gift for the game’s maker</span></button>
+  <button id="bGift2"><canvas id="gIco" width="88" height="88" aria-hidden="true"></canvas><span><b>There’s room in Dixon’s stocking</b>Pop in a little gift for the game’s maker</span></button>
   <button id="bShare">Leave a gift for someone<span>Free to send, and they open it in the game</span></button>
   <button id="bIntro" class="txt">Watch the story</button>
 </div></section>
@@ -163,7 +163,7 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
   <canvas id="gArt" role="img" aria-label="Gorro, wide awake and delighted, being handed a gift"></canvas>
   <div id="gAsk">
     <h2>Your turn to play Santa</h2>
-    <p><b id="gWhy"></b>Gorro has his gift. Now pick one for Dixon, who made this game.</p>
+    <p><b id="gWhy"></b>Gorro has his gift. Dixon made this game, and his stocking is hanging by the bed. What shall we pop in?</p>
     <div id="amts"></div>
     <div class="row"><button id="gLater" class="quiet">Not today</button></div>
     <button id="gNever" class="txt">Don’t show this again</button>
@@ -174,10 +174,10 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
     <p id="gHow"></p>
     <div id="qr"></div>
     <a id="pay" hidden>Send with UPI</a>
-    <p class="small"><span id="qrTip"></span>Gifts are just for fun and unlock nothing in the game. Under 18? Ask a parent first.</p>
+    <p class="small"><span id="qrTip"></span>Gifts are just for fun and give no advantage in the game. Under 18? Ask a parent first.</p>
     <div class="row"><button id="gSent">Gift sent!</button><button id="gBack" class="quiet">Pick another</button></div>
   </div>
-  <div id="gThanks" hidden><h2>Ho ho ho, thank you!</h2><p>You make a very good Santa. Dixon will raise it to you, quietly, so Gorro doesn’t wake.</p><button id="gDone" class="go">Back to the game</button></div>
+  <div id="gThanks" hidden><h2>Ho ho ho, thank you!</h2><p>Dixon’s stocking is full now. Have a look by Gorro’s bed next time you sneak in.</p><button id="gDone" class="go">Back to the game</button></div>
 </div></section>
 </main>
 
@@ -328,6 +328,11 @@ function giant(t,mode,lx=0){
  // hands over the mattress edge
  for(const s of[-1,1]){at(s*196,-122-(up?10:0),()=>{c.scale(s,1);F('M-46-6Q-50-38-4-40T46-8Q46 10 20 12H-26Q-44 12-46-6Z','#a98ac8',4.5);for(const x of[-28,-4,20]){R(x-13,-12,25,38,12,'#a98ac8',4);F(`M${x-6} 18Q${x} 34 ${x+6} 18Z`,'#f0dcb4',2.5)}})}
 }
+function stocking(full,sw=0){at(0,0,()=>{E(0,-3,5,5,null,4);
+ if(full){at(-9,6,()=>box(24,24,'#ffcf5c','#e0a83c','#e0413f','#b52b38'),1,-.16);at(13,7,()=>box(19,18,'#8a6bc0','#6a4d9e','#ff9fb0','#e07f93'),1,.2)}
+ const b=full?'M-25 10H25V52Q56 60 50 82Q42 98 6 92Q-28 88-25 60Z':'M-20 10H20V54Q46 60 41 78Q34 90 4 86Q-22 82-20 58Z';F(b,'#d8464a',4);shade(b,'M8 0H70V110H-4Z','#b52b38');F(full?'M50 82Q42 98 22 95Q26 74 46 64Q54 72 50 82Z':'M41 78Q34 90 18 88Q22 70 38 62Q44 70 41 78Z','#fff6ee',3);
+ R(-30,2,60,22,8,'#fff',4);T('Dixon',0,14,16,'#b3282f',0)},1,sw)}
+const hookAt=()=>[Math.min(cx+gs*276,W-(W<700?44:60)),W<700?BED-gs*98:BED-gs*150];
 function cat(x,y,ph,flip){at(x,y,()=>{c.scale(flip,1);const j=Math.abs(Math.sin(ph))*8;c.translate(0,-j);L('M-34-34Q-66-40-58-70',14);L('M-34-34Q-66-40-58-70',7,'#f0934a');for(const k of[-24,-10,12,26])L(`M${k}-20l${Math.sin(ph+k)*8} 18`,13);for(const k of[-24,-10,12,26])L(`M${k}-20l${Math.sin(ph+k)*8} 16`,6,'#ffb469');const b='M-38-30Q-38-50 0-50T38-30Q38-12 0-12T-38-30Z';F(b,'#ffb469');L('M-14-49v10M0-50v11M14-49v10',5,'#d97732');F('M-36-52Q0-46 30-52Q36-64 28-70Q0-64-34-70Q-42-62-36-52Z','#c9566b',3.5);at(42,-46,()=>{F('M-22-24L-10-14H10L22-24V2Q20 18 0 18T-22 2Z','#ffb469');E(-8,-1,3.5,5,INK,0);E(9,-1,3.5,5,INK,0);L('M-5 7q3 4 5 0q3 4 5 0',2.5);E(-14,6,4,2.5,'#ff8f7e',0);E(15,6,4,2.5,'#ff8f7e',0)})})}
 
 /* ---------- the old wooden room ---------- */
@@ -635,6 +640,7 @@ function world(o={}){ // everything behind the player
  const t=clock;drawRoom(t,G.hour||0);
  c.fillStyle='#1c123066';c.beginPath();c.ellipse(cx,BED-2,gs*310,16,0,0,TAU);c.fill();
  at(cx,BED,()=>giant(t,o.g||'sleep',o.look||0),gs);
+ {const[a,b]=hookAt();at(a,b,()=>stocking(love.done===2,Math.sin(t*1.3)*.05),W<700?.78:.95)}
  if(o.gift!==false){const[a,b]=giftAt();at(a,b,()=>gift(W<700?.72:.9))}
  if((o.g||'sleep')==='sleep')zzz(t);shelfD(t,o.rattle);thread(o.end)
 }
@@ -710,7 +716,7 @@ function wakeScene(dt){
  const t=G.wt+=dt;
  if(t<.9){hit('w0',()=>{sfx.alert();G.shake=14});world({g:t<.45?'stir':'awake',look:clamp((G.x-cx)/300,-1,1)});shadow(G.x);santa(G.x,FLOOR,{s:PS,mood:'panic',pose:'basket',pile:G.pile,wide:G.wide});bars(ease(t*3))}
  else if(t<2.4){hit('w1',()=>{sfx.roar();buzz([120,40,260]);G.shake=26});const q=t-.9;cam(cx,BED-gs*230,1.45,()=>world({g:'awake',look:0}));lines(cx,430,'#ffcf5c',.85);T('WHO’S THERE?!',cx,H*.8,Math.min(96,W*.088)*(1+.2*Math.max(0,1-q*5)),'#ff5a4d',18,-.05);G.shake=Math.max(G.shake,calm?0:6)}
- else{const q=t-2.4,[gx]=giftAt(),x=clamp(cx+gs*40,60,W-60);hit('w2',()=>sfx.love());cam(cx,720,1.12,()=>{world({g:'love',look:.2,gift:false});shadow(x);santa(x,FLOOR,{s:PS,mood:q<1?'panic':'happy',pose:'offer'});if(Math.random()<dt*9)G.fx.push({x:cx+rnd(-170,170)*gs,y:BED-gs*300,vx:rnd(-30,30),vy:-300,t:0,d:1,heart:rnd(.8,1.6)});fxD()});bars(1,q<1.1?'“M-merry Christmas…?”':'“…For me?”',1);if(q>3)finish()}
+ else{const q=t-2.4,[gx]=giftAt(),x=clamp(cx+gs*40,60,W-60);hit('w2',()=>sfx.love());cam(cx,720,1.12,()=>{world({g:'love',look:.2,gift:false});shadow(x);santa(x,FLOOR,{s:PS,mood:q<1?'panic':'happy',pose:'offer'});if(Math.random()<dt*9)G.fx.push({x:cx+rnd(-170,170)*gs,y:BED-gs*300,vx:rnd(-30,30),vy:-300,t:0,d:1,heart:rnd(.8,1.6)});fxD()});const hint=!love.done&&love.runs%4===0;bars(1,q<1.1?'“M-merry Christmas…?”':q<2.7||!hint?'“…For me?”':'“Dixon has a stocking too, you know.”',1);if(q>(hint?4.9:3))finish()}
 }
 
 /* ---------- flow ---------- */
@@ -757,7 +763,8 @@ function openSend(){clearTimeout(askT);$('me').value=me;show('share',true);refre
 $('wishes').innerHTML=WISH.map((w,i)=>`<button data-i="${i}">${w[0]}</button>`).join('');
 $('wishes').onclick=e=>{const b=e.target.closest('button');if(b){wish=+b.dataset.i;refresh()}};
 $('me').oninput=()=>{me=tidy($('me').value);try{localStorage.setItem('gorro.me',me)}catch(e){}refresh()};
-$('bShare').onclick=openSend;$('sX').onclick=()=>{show('share',false);askSoon()};
+let kind=false;$('wa').addEventListener('click',()=>kind=true);
+$('bShare').onclick=openSend;$('sX').onclick=()=>{show('share',false);if(kind&&!askGo&&!love.done&&love.n<2&&Date.now()-love.at>6e5)askGo=()=>showAsk('You just made someone’s day! ');kind=false;askSoon()};
 $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(giftText());$('sCopy').textContent='Copied!'}catch(e){$('sCopy').textContent='Couldn’t copy'}};
 show('sPic',!hosted); // the picture can't leave the claude.ai preview, only the real site
 $('sPic').onclick=()=>$('pic').toBlob(async b=>{if(!b)return;const f=new File([b],'a-gift-for-you.png',{type:'image/png'});
@@ -779,7 +786,8 @@ function askMaybe(quit,newBest){
  const well=newBest||G.top>=12||G.t>=45,due=!love.asks?(love.runs===1?G.t>=45:G.t>=20):love.runs-love.run>=3&&well&&G.t>=20&&(love.asks<6?gap>6e5&&love.n<2:gap>6048e5);
  if(love.done||!due)return;
  const why=newBest?`${G.score.toLocaleString()}, your best night yet! `:G.top>=12?`${G.top} catches in a row! `:G.t>=45?'What a long, quiet night! ':'';
- askGo=()=>{askGo=null;love.asks++;love.n++;love.at=Date.now();love.run=love.runs;keep();sfx.bank();openGift(why)};askSoon()}
+ askGo=()=>showAsk(why);askSoon()}
+function showAsk(why){askGo=null;love.asks++;love.n++;love.at=Date.now();love.run=love.runs;keep();sfx.bank();openGift(why)}
 // if a friend's gift or the send card is open, the maker's card waits until it closes
 function askSoon(){clearTimeout(askT);if(askGo)askT=setTimeout(()=>{if(askGo&&G.st==='over'&&!$('over').hidden&&$('share').hidden&&$('reveal').hidden&&$('gift').hidden)askGo()},1100)}
 /* the gifts: name, line shown with the QR, drawing (wrapped boxes that grow with the amount) */
@@ -809,7 +817,7 @@ $('gLater').onclick=()=>show('gift',false);$('gDone').onclick=$('gX').onclick=()
 $('gBack').onclick=()=>{show('gWrap',false);show('gAsk',true);show('gArt',true);art()};
 $('gSent').onclick=()=>{love.done=2;keep();show('bGift2',false);sfx.love();show('gWrap',false);show('gArt',true);show('gThanks',true);art()};
 keep();
-c=$('gIco').getContext('2d');c.lineJoin=c.lineCap='round';c.translate(44,76);gift(.98);c=main;
+c=$('gIco').getContext('2d');c.lineJoin=c.lineCap='round';c.translate(40,10);c.scale(.76,.76);stocking(false);c=main;
 document.addEventListener('click',e=>{if(A&&e.target.closest?.('button'))sfx.ui()});
 $('bHow').onclick=()=>{$('howT').textContent='How to play';$('bBack').textContent='Got it';show('bQuit',false);show('how',true)};
 $('bBack').onclick=()=>G.st==='pause'?pause(false):show('how',false);
@@ -819,7 +827,7 @@ $('bSound').onclick=()=>{muted=!muted;initA();snd();try{localStorage.setItem('go
 $('pows').innerHTML=Object.entries(POW).map(([k,p])=>`<li><canvas width="88" height="88" data-k="${k}"></canvas><span><b>${p.n}</b><br>${p.d}</span></li>`).join('');
 document.querySelectorAll('#pows canvas').forEach(e=>{c=e.getContext('2d');c.lineJoin=c.lineCap='round';c.translate(44,44);c.scale(1.2,1.2);bubble(e.dataset.k)});c=main;
 const wxOf=e=>(e.clientX-cv.getBoundingClientRect().left)/S;
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')G.tx=wxOf(e);else{e.preventDefault();drag={id:e.pointerId,x:wxOf(e),x0:wxOf(e),t:performance.now(),m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+cv.addEventListener('pointerdown',e=>{if(G.st==='title'){const[a,b]=hookAt(),y=(e.clientY-cv.getBoundingClientRect().top)/S;if(Math.abs(wxOf(e)-a)<60&&y>b-20&&y<b+110)openGift();return}if(e.pointerType==='mouse')G.tx=wxOf(e);else{e.preventDefault();drag={id:e.pointerId,x:wxOf(e),x0:wxOf(e),t:performance.now(),m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
 addEventListener('pointermove',e=>{if(G.st!=='play')return;if(e.pointerType==='mouse')G.tx=wxOf(e);else if(drag&&drag.id===e.pointerId){const x=wxOf(e);drag.m=Math.max(drag.m,Math.abs(x-drag.x0));G.tx=clamp(G.tx+(x-drag.x)*1.45,PX0+40,PX1-40);drag.x=x}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(drag?.id===e.pointerId){if(n==='pointerup'&&G.st==='play'&&drag.m<14&&performance.now()-drag.t<240)G.tx=clamp(wxOf(e),PX0+40,PX1-40);drag=null}});
 addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(G.st==='play'&&/^(Arrow(Left|Right)|a|d)$/.test(k)){keys[k]=1;e.preventDefault()}if(k==='Escape'||k==='p'){G.st==='pause'?pause(false):pause()}});
