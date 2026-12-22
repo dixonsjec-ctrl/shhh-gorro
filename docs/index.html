@@ -124,7 +124,7 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
 #gPic{width:120px;height:100px;display:block;margin:0 auto 4px}
 #qr{width:min(100%,208px);background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px;margin:0 auto;aspect-ratio:1}
 #qr svg{display:block;width:100%;height:100%}
-#pay{color:inherit;font-weight:800;text-underline-offset:3px;padding:6px 0}
+#apps b{display:block;font-size:15px;margin-bottom:8px}#appB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#appB button{min-height:54px;font-size:16px;padding:0 6px;background:var(--red);color:#fff}#appB button:last-child{background:#fff6ee;color:var(--ink)}
 #gift .card{position:relative}#gNever{font-size:14px;margin-top:4px}#gift{animation:gin .3s ease-out}@keyframes gin{from{opacity:0;transform:translateY(24px)}}
 #gX{position:absolute;right:10px;top:10px;width:46px;min-height:46px;padding:0 0 3px;font-size:26px;z-index:1;box-shadow:0 3px 0 var(--ink)}
 @media(max-width:520px),(max-height:760px){#gArt{height:100px}#gift h2{font-size:22px}#gift p{margin:6px 0 10px;font-size:15px;line-height:1.4}#gift .small{font-size:13px;margin:8px 0 10px}#qr{width:176px;padding:10px}#gift button.go{font-size:19px;min-height:54px}}
@@ -175,9 +175,10 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
     <canvas id="gPic" width="240" height="200" aria-hidden="true"></canvas>
     <h2 id="gFor"></h2>
     <p id="gHow"></p>
+    <div id="apps" hidden><b>Pay with</b><div id="appB"></div></div>
+    <p class="small" id="or" hidden></p>
     <div id="qr"></div>
-    <button id="save" class="go" hidden>Save the QR</button>
-    <p class="small" id="or" hidden>Then open your UPI app, tap Scan, and pick it from your gallery. Or <a id="pay">try opening the app from here</a>.</p>
+    <button id="save" class="quiet" hidden>Save the QR</button>
     <p class="small"><span id="qrTip"></span>Gifts are just for fun and give no advantage in the game. Under 18? Ask a parent first.</p>
     <div class="row"><button id="gSent">Gift sent!</button><button id="gBack" class="quiet">Pick another</button></div>
   </div>
@@ -436,6 +437,9 @@ const INS={
  bells:(v=0)=>mk('bells'+v,.42,(d,n)=>{for(let k=0;k<11;k++){const f=2900+Math.random()*2300;ring(d,n,[[f,.3,.24],[f*1.51,.22,.16],[f*2.07,.14,.1]],Math.random()**1.5*.055,.5+Math.random()*.5)}air(d,n,0,.05,6500,5200,1.2,.25,.002)}),
  str:m=>mk('str'+m,1.7,(d,n)=>{const f=mf(m),p=[0,.3,.6],q=[.9955,1,1.0048];let l=0,l2=0;for(let i=0;i<n;i++){let x=0;for(let k=0;k<3;k++){p[k]+=f*q[k]/SR;p[k]-=p[k]|0;x+=p[k]*2-1}l+=.17*(x-l);l2+=.17*(l-l2);const t=i/n;d[i]=l2*Math.min(1,t/.12)*Math.min(1,(1-t)/.4)}}),
  chime:m=>mk('ch'+m,2.4,(d,n)=>{const f=mf(m);ring(d,n,[[f*.5,.35,2],[f,1,2.2],[f*1.19,.4,1.3],[f*1.5,.35,1.2],[f*2,.6,1.4],[f*2.74,.25,.7],[f*3.76,.15,.4]])}),
+ keys:m=>mk('k'+m,2.2,(d,n)=>{const f=mf(m);ring(d,n,[[f,1,2],[f*1.003,.35,1.8],[f*2,.16,.9],[f*3,.035,.35]]);for(let i=0,k=SR*.012|0;i<k;i++)d[i]*=i/k}),
+ pad:m=>mk('pd'+m,4.2,(d,n)=>{const f=mf(m);for(let i=0;i<n;i++){const t=i/SR,x=i/n,e=Math.min(1,x/.3)*Math.min(1,(1-x)/.45);d[i]=(Math.sin(TAU*f*t)+.6*Math.sin(TAU*f*1.004*t+1)+.18*Math.sin(TAU*f*2*t))*e*(.9+.1*Math.sin(TAU*.7*t))}}),
+ low:m=>mk('lo'+m,1.5,(d,n)=>{const w=TAU*mf(m)/SR;for(let i=0;i<n;i++){const t=i/SR;d[i]=(Math.sin(w*i)+.22*Math.sin(2*w*i)*Math.exp(-t*5))*Math.min(1,t/.02)*Math.exp(-t*2.4)}}),
  wood:()=>mk('wood',.12,(d,n)=>ring(d,n,[[880,1,.05],[1390,.5,.035],[2300,.2,.02]]))
 };
 /* what each piece of crockery is made of */
@@ -467,15 +471,13 @@ const SFXB={
 };
 function play(b,v=1,{rate=1,w=0,pan=0,bus=sBus,wet=.12}={}){if(!A)return;const t=A.currentTime+w,s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);let o=g;if(A.createStereoPanner&&pan){o=A.createStereoPanner();o.pan.value=clamp(pan,-1,1);g.connect(o)}o.connect(bus);if(wet&&verb){const x=A.createGain();x.gain.value=wet;o.connect(x);x.connect(verb)}s.start(t)}
 function initA(){if(A)return A.resume();try{A=new(window.AudioContext||webkitAudioContext)();mg=A.createGain();mg.gain.value=muted?0:.85;const lim=A.createDynamicsCompressor();lim.threshold.value=-11;lim.ratio.value=5;lim.attack.value=.004;lim.release.value=.16;mg.connect(lim);lim.connect(A.destination);
- mBus=A.createGain();mBus.gain.value=.46;mLP=A.createBiquadFilter();mLP.type='lowpass';mLP.frequency.value=15000;mBus.connect(mLP);mLP.connect(mg);sBus=A.createGain();sBus.gain.value=.8;sBus.connect(mg);
+ mBus=A.createGain();mBus.gain.value=.34;mLP=A.createBiquadFilter();mLP.type='lowpass';mLP.frequency.value=15000;mBus.connect(mLP);mLP.connect(mg);sBus=A.createGain();sBus.gain.value=.8;sBus.connect(mg);
  const R=A.sampleRate,n=R*.9|0,ir=A.createBuffer(2,n,R);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=.42*(rn()-l);d[i]=l*Math.exp(-i/R*7)*(i<R*.008?0:1)}}verb=A.createConvolver();verb.buffer=ir;const vg=A.createGain();vg.gain.value=.9;verb.connect(vg);vg.connect(mg);
- const q=[...[62,64,66,67,69,71,72,74,76].flatMap(m=>[()=>INS.pizz(m),()=>INS.cel(m+12),()=>INS.clar(m)]),...[0,1,2].map(v=>()=>INS.bells(v)),...[0,1,2].map(v=>()=>SFXB.snore(v)),...['roar','hm','achoo','meow','wind','aww'].map(k=>()=>SFXB[k]()),...Object.keys(MAT).flatMap(k=>[()=>SFXB.clink(k,0),()=>SFXB.smash(k,0)])];(function warm(){const f=q.shift();if(f){f();setTimeout(warm,18)}})();
+ const q=[...[62,64,66,67,69,71,72,74,76].flatMap(m=>[()=>INS.pizz(m),()=>INS.cel(m+12),()=>INS.keys(m+12)]),...[0,1,2].map(v=>()=>INS.bells(v)),...[0,1,2].map(v=>()=>SFXB.snore(v)),...['roar','hm','achoo','meow','wind','aww'].map(k=>()=>SFXB[k]()),...Object.keys(MAT).flatMap(k=>[()=>SFXB.clink(k,0),()=>SFXB.smash(k,0)])];(function warm(){const f=q.shift();if(f){f();setTimeout(warm,18)}})();
 }catch(e){A=null}}
-/* notes that fit the chord being played, so catching adds to the tune */
-const chordTone=n=>{const c=CUR,t=[...c[1],...c[1].map(x=>x+12),...c[1].map(x=>x+24)];return t[Math.min(n%10,8)]+12};
 const px=x=>((x??G.x)-cx)/(W/2)*.55, v3=()=>Math.random()*3|0;
 const sfx={
- catch(n,k='plate',x){play(SFXB.clink(k,v3()),.62,{pan:px(x)});play(INS.cel(chordTone(n)),.34,{pan:px(x),wet:.3})},
+ catch(n,k='plate',x){const m=CATCH[n%CATCH.length];play(SFXB.clink(k,v3()),.4,{pan:px(x)});play(INS.keys(m+12),.3,{pan:px(x),wet:.4});play(INS.cel(m+12),.15,{pan:px(x),wet:.45})},
  smash(k='plate',x){play(SFXB.smash(k,v3()),1.05,{pan:px(x),wet:.22});duck(.35,.35)},
  poof(){play(SFXB.poof(),.7)},rattle(x){play(SFXB.wob(v3()),.3,{pan:px(x)})},ui(){play(SFXB.pop(),.35)},
  power(){[0,4,7,12,16,19].forEach((n,i)=>play(INS.cel(74+n),.3,{w:i*.055,wet:.4}));play(SFXB.whoosh(),.4);play(INS.bells(),.35,{w:.3})},
@@ -488,7 +490,7 @@ const sfx={
  love(){[[0,67],[0,71],[.22,74],[.44,78],[.66,79],[1.1,74],[1.1,83]].forEach(([w,m])=>play(INS.cel(m),.42,{w,wet:.5}));play(SFXB.aww(),.45,{w:1.15,wet:.25})},
  gust(){play(SFXB.wind(),.75)}};
 for(const k in sfx){const f=sfx[k];sfx[k]=(...a)=>{if(A)try{f(...a)}catch(e){}}} // sound must never stop the game
-const duck=(v,t)=>{if(!A)return;const g=mBus.gain,n=A.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(v*.46,n);g.linearRampToValueAtTime(.46,n+t+.25)};
+const duck=(v,t)=>{if(!A)return;const g=mBus.gain,n=A.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(v*.34,n);g.linearRampToValueAtTime(.34,n+t+.25)};
 /* ---------- the carols, all long out of copyright, arranged for this game ----------
    Jingle Bells (J. Pierpont, 1857), Deck the Halls (traditional Welsh), Silent Night (F. X. Gruber, 1818).
    Notes are "name+octave:beats"; chords are one letter per half bar (one per bar in 3/4). */
@@ -501,36 +503,41 @@ const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11},
   dash:{n:tune('D4 B4 A4 G4 D4:3 D4:.5 D4:.5 D4 B4 A4 G4 E4:4 E4 C5 B4 A4 F#4:4 D5 D5 C5 A4 B4:4 D4 B4 A4 G4 D4:4 D4 B4 A4 G4 E4:3 E4 E4 C5 B4 A4 D5 D5 D5 D5 E5 D5 C5 A4 G4:2 D5:2'),c:'GGGGGGCCaaDDDDGGGGGGGGCCaaDDDDGD',b:8},
   deck:{n:tune(dh+dh+'A4:1.5 B4:.5 C5 A4 B4:1.5 C5:.5 D5 A4 B4:.5 C#5:.5 D5 E5:.5 F#5:.5 G5 F#5 E5 D5:2 D5:1.5 C5:.5 B4 A4 G4 A4 B4 G4 E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5 B4 A4 G4:2'),c:'GGGGDGDGGGGGDGDGDDGDGAADGGGeCGDG',b:8},
   sneak:{n:tune(jbN.replaceAll('B4','Bb4')),c:'ggggggggccggaaDDggggggggccggDDgg',b:8},
-  silent:{n:tune('D5:1.5 E5:.5 D5 B4:3 D5:1.5 E5:.5 D5 B4:3 A5:2 A5 F#5:3 G5:2 G5 D5:3 E5:2 E5 G5:1.5 F#5:.5 E5 D5:1.5 E5:.5 D5 B4:3 E5:2 E5 G5:1.5 F#5:.5 E5 D5:1.5 E5:.5 D5 B4:3 A5:2 A5 C6:1.5 A5:.5 F#5 G5:3 B5:3 G5:1.5 D5:.5 B4 D5:1.5 C5:.5 A4 G4:3 G4:3'),c:'GGGGDDGGCCGGCCGGDDGGGDGG',b:6}},
- SET=['jingle','dash','jingle','deck'];
+  silent:{n:tune('D5:1.5 E5:.5 D5 B4:3 D5:1.5 E5:.5 D5 B4:3 A5:2 A5 F#5:3 G5:2 G5 D5:3 E5:2 E5 G5:1.5 F#5:.5 E5 D5:1.5 E5:.5 D5 B4:3 E5:2 E5 G5:1.5 F#5:.5 E5 D5:1.5 E5:.5 D5 B4:3 A5:2 A5 C6:1.5 A5:.5 F#5 G5:3 B5:3 G5:1.5 D5:.5 B4 D5:1.5 C5:.5 A4 G4:3 G4:3'),c:'GGGGDDGGCCGGCCGGDDGGGDGG',b:6}};
+/* the game itself: a slow, warm backing with no tune of its own, because the player's catches play the carol */
+const COZY=[[43,[59,62,66,69]],[40,[59,62,66,67]],[48,[59,62,64,67]],[50,[57,60,64,67]],[47,[57,62,66,67]],[40,[55,59,62,66]],[45,[55,60,64,71]],[50,[57,60,66,69]]],
+ ARP=[[0,2,1,3,2],[0,1,2,3,1],[1,2,3,2,0]],CATCH=[...SONG.jingle.n,...SONG.deck.n,...SONG.dash.n].filter(m=>m);
+function cozy(slow,hot){const bpm=slow?64:lerp(76,92,clamp(G.t/150,0,1));if(nextBeat<A.currentTime)nextBeat=A.currentTime+.06;
+ while(nextBeat<A.currentTime+.2){const w=Math.max(0,nextBeat-A.currentTime),q=step%64,bar=q>>3,s=q&7,[root,ch]=COZY[bar],lv=(G.t>18||G.streak>=8?1:0)+(G.t>50||G.streak>=20?1:0),mu=(b,v,pan=0,wet=.3)=>play(b,v*(1+rn()*.12),{w:w+Math.random()*.012,pan,bus:mBus,wet});CUR=[root,ch];
+  if(s===0){mu(INS.low(root),.62,0,.05);ch.slice(0,3).forEach((x,i)=>mu(INS.pad(x),.13,-.4+i*.4,.35))}
+  if(s===4&&lv)mu(INS.low(root+(root>45?-5:7)),.36,0,.05);
+  const a=ARP[(verse+bar)%3],i=[0,-1,1,2,-1,3,-1,4][s];if(i>=0&&(s===0||Math.random()<.78))mu(INS.keys(ch[a[i]]+(lv>1&&s===5?12:0)),s?.2:.27,.25*Math.sin(step*.7),.4);
+  if(lv&&(s===2||s===6))mu(INS.brush(),.07,.15,.2);
+  if(bar%4===3&&s===4&&verse%2)[0,1,2].forEach(k=>play(INS.cel(ch[3-k]+12),.09,{w:w+k*.19,pan:.35,bus:mBus,wet:.6}));
+  if(q===0)mu(INS.chime(79),.05,-.3,.7);
+  if(hot&&(s===0||s===1))mu(INS.kick(),s?.2:.3,0,0); // a quiet heartbeat when he is about to wake
+  step++;nextBeat+=60/bpm/2*(s%2?.94:1.06);if(step%64===0)verse++}}
 let song='silent',verse=0,CUR=HARM.G;
 let hush=false;
 function music(){if(!A||A.state!=='running')return;
- const on=G.st==='play',calmT=G.st==='title'||G.st==='over'||G.st==='intro',peek=on&&G.ev?.k==='peek'&&G.ev.ph>0;
+ const on=G.st==='play',peek=on&&G.ev?.k==='peek'&&G.ev.ph>0;
  if(G.st==='wake'){nextBeat=0;step=0;verse=0;return}
- const want=on?SET[verse%4]:G.st==='intro'?'sneak':'silent';if(song!==want){song=want;step=0;nextBeat=A.currentTime+.08}
- const slow=on&&G.pw.cocoa>0,hot=on&&G.noise>70,bpm=song==='silent'?96:song==='sneak'?132:slow?104:lerp(158,196,clamp(G.t/150,0,1))+(hot?10:0);
- mLP.frequency.setTargetAtTime(slow?1500:15000,A.currentTime,.15);
+ const want=on?'cozy':G.st==='intro'?'sneak':'silent';if(song!==want){song=want;step=0;nextBeat=A.currentTime+.08}
+ const slow=on&&G.pw.cocoa>0,hot=on&&G.noise>70,bpm=song==='silent'?84:116;
+ mLP.frequency.setTargetAtTime(slow?1400:on?4200:5200,A.currentTime,.15);
  // Gorro peeks: the band stops dead and only the clock ticks
- if(peek){if(!hush){hush=true;nextBeat=A.currentTime+.25}while(nextBeat<A.currentTime+.18){play(INS.wood(),.4,{w:nextBeat-A.currentTime,rate:step++%2?.8:1,bus:sBus});nextBeat+=.32}return}
+ if(peek){if(!hush){hush=true;nextBeat=A.currentTime+.25}while(nextBeat<A.currentTime+.18){play(INS.wood(),.24,{w:nextBeat-A.currentTime,rate:step++%2?.8:1,bus:sBus});nextBeat+=.32}return}
  if(hush){hush=false;step-=step%8;nextBeat=A.currentTime+.12}
- const lv=calmT?0:1+(G.t>18||G.streak>=8?1:0)+(G.t>50||G.streak>=20?1:0),sg=SONG[song];
+ if(on)return cozy(slow,hot);
+ const sg=SONG[song];
  if(nextBeat<A.currentTime)nextBeat=A.currentTime+.06;
  while(nextBeat<A.currentTime+.2){const w=Math.max(0,nextBeat-A.currentTime),N=sg.n.length,q=step%N,s=q%sg.b,bar=q/sg.b|0,waltz=sg.b===6,hm=HARM[sg.c[waltz?bar:bar*2+(s>3?1:0)]],[root,ch]=hm,mu=(b,v,pan=0,wet=.14)=>play(b,v*(1+rn()*.1),{w:w+Math.random()*.005,pan,bus:mBus,wet:wet*.6}),m=sg.n[q];CUR=hm;
   if(waltz){ // title and results: a music box by the fire
-   if(m)mu(INS.cel(m),.46,.05,.6);if(s===0){mu(INS.bass(root),.5,0,.1);ch.forEach((x,i)=>mu(INS.str(x),.1,-.4+i*.4,.4))}if(s===2||s===4)mu(INS.cel(ch[s/2]),.15,-.3,.5);if(s===0&&bar%4===0)mu(INS.chime(67),.12,.3,.6);if(s===0&&bar%2===0)mu(INS.bells(v3()),.09,.3,.3)
+   if(m)mu(INS.keys(m),.4,.05,.6);if(m)mu(INS.cel(m),.12,.05,.6);if(s===0){mu(INS.bass(root),.5,0,.1);ch.forEach((x,i)=>mu(INS.str(x),.1,-.4+i*.4,.4))}if(s===2||s===4)mu(INS.cel(ch[s/2]),.15,-.3,.5);if(s===0&&bar%4===0)mu(INS.chime(67),.12,.3,.6);if(s===0&&bar%2===0)mu(INS.bells(v3()),.09,.3,.3)
   }else if(song==='sneak'){ // the story: Jingle Bells on tiptoe, in a minor key
    if(m)mu(INS.pizz(m),.55,.1,.3);if(s===0||s===4)mu(INS.bass(root+(s?7:0)),.8,0,.05);if(s===2||s===6)ch.forEach((x,i)=>mu(INS.pizz(x),.2,-.3+i*.12));if(s%4===0)mu(INS.bells(v3()),.1,.3,.2)
-  }else{ // the game: full Christmas band, more players join as you do well
-   const add=verse%4>1;if(q===0)mu(INS.chime(79),.26,0,.5);
-   if(s===0||s===4)mu(INS.bass(root+(s?(root>47?-5:7):0)),.9,0,.04);if(lv>2&&s===6)mu(INS.bass(root+(root>47?-3:4)),.5,0,.04);
-   if(s===2||s===6)ch.forEach((x,i)=>mu((add?INS.mar:INS.pizz)(x),.27,-.35+i*.12));if(s===0)ch.forEach((x,i)=>mu(INS.str(x+(lv>2?12:0)),lv>1?.13:.09,-.5+i*.5,.35));
-   if(s%2===0)mu(INS.bells(v3()),s%4?.4:.26,.25,.16);else if(lv>1)mu(INS.bells(v3()),.13,-.25,.1);
-   if(lv>1){if(s===0||s===4)mu(INS.kick(),.5,0,0);if(s===2||s===6)mu(INS.brush(),.32,.1,.15)}
-   if(m){mu(INS.pizz(m),.46,.1,.2);mu(INS.cel(m+12),.3,.15,.4);if(lv>1){const h=[...ch,...ch.map(x=>x+12),...ch.map(x=>x-12)].filter(x=>x<=m-3).sort((a,b)=>b-a)[0];mu(INS.clar(m),.2,-.1,.25);if(h)mu(INS.clar(h),.13,-.3,.25)}if(lv>2)mu(INS.brass(m),.13,.35,.3)}
-   if(hot&&s%2===0)mu(INS.kick(),.55,0,0)}
-  step++;const e=60/bpm;nextBeat+=waltz?e/2:s%2?e*.46:e*.54;
-  if(step%N===0&&on){verse++;const nx=SET[verse%4];if(nx!==song){song=nx;step=0;break}}}}
+  }
+  step++;const e=60/bpm;nextBeat+=waltz?e/2:s%2?e*.46:e*.54;}}
 
 /* ---------- game state ---------- */
 const G={st:'title',t:0,pw:{}};let clock=0,best=0,seen=false,snoreT=2;
@@ -810,11 +817,16 @@ const GIFTS={
  0:['Surprise gift','A surprise gift',()=>{at(0,44,()=>box(74,57,'#ffcf5c','#e0a83c','#e0413f','#b52b38'));T('?',-21,16,33,'#fff',6,-.08);spark(-50,-22,.95);spark(50,-14,1.2);spark(48,24,.7)}]};
 const draw=(e,a,z)=>{c=e.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,e.width,e.height);c.lineJoin=c.lineCap='round';c.translate(e.width/2,e.height*.6);c.scale(z,z);GIFTS[a][2]();c=main};
 let amt=0,sentT=0;
-$('pay').addEventListener('click',()=>{clearTimeout(sentT);sentT=setTimeout(()=>show('gSent',true),1500)});
+// each app has its own link: Android opens the app by its package, iPhone by its own scheme
+const APPS=[['Google Pay','com.google.android.apps.nbu.paisa.user','gpay://upi/pay'],['PhonePe','com.phonepe.app','phonepe://pay'],['Paytm','net.one97.paytm','paytmmp://pay'],['Another app']],ANDROID=/android/i.test(navigator.userAgent),
+ appLink=([,pkg,ios])=>{const q=LINK.split('?')[1]+(amt?'&am='+amt:'');return !pkg?'upi://pay?'+q:ANDROID?`intent://pay?${q}#Intent;scheme=upi;package=${pkg};end`:ios+'?'+q},
+ OR='If the app refuses, save this QR and pick it from your gallery: open your UPI app and tap Scan.';
+$('appB').innerHTML=APPS.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
+$('appB').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearTimeout(sentT);location.href=appLink(APPS[b.dataset.i]);sentT=setTimeout(()=>{show('gSent',true);$('or').textContent=document.hidden?'Welcome back! If it went through, tap “Gift sent!”. If the app refused, save this QR and pick it from your gallery in the app.':'That app didn’t open. Try another, or save this QR and pick it from your gallery in your UPI app.'},2200)};
 $('save').onclick=()=>{const[n,d]=QR[amt],k=10,e=document.createElement('canvas');e.width=e.height=(n+8)*k;const x=e.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,e.width,e.height);x.fillStyle='#000';x.setTransform(k,0,0,k,4*k,4*k);x.fill(new Path2D(d));e.toBlob(b=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=amt?`gift-for-dixon-${amt}.png`:'gift-for-dixon.png';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),4000);$('save').textContent='Saved to your phone';show('gSent',true)},'image/png')};
-function setAmt(a){const[n,d]=QR[a];$('qr').innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="UPI QR code${a?' for ₹'+a:', you choose the amount'}"><path fill="#000" d="${d}"/></svg>`;$('pay').href=LINK+(a?'&am='+a:'');
+function setAmt(a){const[n,d]=QR[a];$('qr').innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="UPI QR code${a?' for ₹'+a:', you choose the amount'}"><path fill="#000" d="${d}"/></svg>`;
  $('gFor').textContent=GIFTS[a][1];$('gHow').textContent=(a?'₹'+a:'Any amount you like')+(touch?', sent by UPI.':'. Scan with any UPI app to send it.');draw($('gPic'),a,1.55);amt=a;clearTimeout(sentT);show('gSent',!touch);if(touch)sentT=setTimeout(()=>show('gSent',true),12000);
- $('save').textContent='Save the QR';show('gAsk',false);show('gArt',false);show('gWrap',true);$('gift').scrollTop=0}
+ $('save').textContent='Save the QR';$('or').textContent=OR;show('gAsk',false);show('gArt',false);show('gWrap',true);$('gift').scrollTop=0}
 let opened=0;
 function ico(f){c=$('gIco').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,88,88);c.lineJoin=c.lineCap='round';c.translate(f?37:40,f?18:10);c.scale(f?.64:.76,f?.64:.76);stocking(f);c=main}
 function openGift(why){opened=performance.now();$('gWhy').textContent=typeof why==='string'?why:'';show('gAsk',true);show('gThanks',false);show('gWrap',false);show('gArt',true);show('gift',true);art();$('gift').scrollTop=0}
@@ -822,7 +834,7 @@ function art(){const e=$('gArt'),w=e.clientWidth||360,h=e.clientHeight||132;e.wi
 $('amts').innerHTML=[29,49,69,0].map(a=>`<button data-a="${a}"><canvas width="168" height="140"></canvas>${GIFTS[a][0]}<span>${a?'₹'+a:'You choose'}</span></button>`).join('');document.querySelectorAll('#amts button').forEach(b=>draw(b.firstChild,+b.dataset.a,1.12));
 $('amts').onclick=e=>{const b=e.target.closest('button');if(b)setAmt(+b.dataset.a)};
 if(touch){$('qrTip').textContent=/claude/.test(location.hostname)?'On this phone, screenshot the code and open it from the gallery in your UPI app. ':''}
-if(touch&&!/claude/.test(location.hostname)){for(const i of['or','save'])show(i,true);$('gWrap').classList.add('phone')} // upi: links are blocked inside claude.ai, so only offer it on your own site
+if(touch&&!/claude/.test(location.hostname)){for(const i of['apps','or','save'])show(i,true);$('gWrap').classList.add('phone')} // upi: links are blocked inside claude.ai, so only offer it on your own site
 $('bGift').onclick=$('bGift2').onclick=()=>{askGo=null;openGift()};
 $('tipA').innerHTML=[29,49,69,0].map(a=>`<button data-a="${a}" aria-label="${GIFTS[a][0]}${a?', ₹'+a:', you choose the amount'}"><canvas width="168" height="140"></canvas>${a?'₹'+a:'Any'}</button>`).join('');document.querySelectorAll('#tipA button').forEach(b=>draw(b.firstChild,+b.dataset.a,1.12));
 $('tipA').onclick=e=>{const b=e.target.closest('button');if(b){askGo=null;openGift();setAmt(+b.dataset.a)}};
