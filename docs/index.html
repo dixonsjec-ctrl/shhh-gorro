@@ -53,7 +53,7 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
 #btns svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div id="hud" hidden>
-  <div><div id="score">0</div><div id="mult"></div></div>
+  <div><div id="score">0</div><div id="mult"></div><div id="goal"></div></div>
   <div id="wake"><div id="bar" role="meter" aria-label="How close Gorro is to waking" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div><div id="mood">Fast asleep</div></div>
   <div id="btns">
     <button id="bSound" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
@@ -85,6 +85,7 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
 </style>
 <section id="title" class="scr">
   <h1>Shhh, Gorro’s asleep</h1>
+  <p id="dare" hidden></p>
   <div class="row"><button id="bPlay" class="go">Sneak in</button><button id="bHow" class="quiet">How to play</button><button id="bGift" class="txt" hidden>Play Santa for the maker</button></div>
 </section>
 <button id="skip" class="quiet" hidden>Skip</button>
@@ -98,10 +99,11 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
 </div></section>
 
 <section id="over" class="scr veil" hidden><div class="card">
-  <h2 id="rank"></h2><div id="big">0</div><div id="bestL"></div>
+  <h2 id="rank"></h2><div id="big">0</div><div id="bestL"></div><div id="versus" hidden></div>
   <div id="stats"></div>
-  <div class="row"><button id="bAgain" class="go">Sneak in again</button><button id="bIntro" class="quiet">Watch the story</button></div>
+  <div class="row"><button id="bAgain" class="go">Sneak in again</button><button id="bShare" class="quiet">Challenge a friend</button></div>
   <button id="bGift2"><canvas id="gIco" width="88" height="88" aria-hidden="true"></canvas><span><b>Your turn to play Santa</b>Pick a gift for the game’s maker</span></button>
+  <button id="bIntro" class="txt">Watch the story</button>
 </div></section>
 
 <style>
@@ -124,6 +126,26 @@ h1,h2{font:400 clamp(38px,8.4vmin,68px)/1.02 "Mochiy Pop One",system-ui,sans-ser
 @media(max-width:520px),(max-height:760px){#gArt{height:100px}#gift h2{font-size:22px}#gift p{margin:6px 0 10px;font-size:15px;line-height:1.4}#gift .small{font-size:13px;margin:8px 0 10px}#qr{width:176px;padding:10px}#gift button.go{font-size:19px;min-height:54px}}
 @media(max-height:460px){#gArt{display:none}#gift h2{padding:0 44px}}
 </style>
+<style>
+#title #dare{margin:auto auto 14px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:10px 18px;font:400 18px/1.25 "Mochiy Pop One",sans-serif;-webkit-text-stroke:0;transform:rotate(-1.5deg);box-shadow:0 5px 0 var(--ink)}
+#goal{font:400 14px/1.4 "Mochiy Pop One",sans-serif;white-space:nowrap;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+#versus{margin-top:6px;font:400 16px/1.3 "Mochiy Pop One",sans-serif;color:#b3282f}
+#bShare{background:#1f7a4d;color:#fff;font-size:19px;min-height:56px}
+#share .card{position:relative;width:min(100%,430px)}#share h2{font-size:24px;padding:0 40px}
+#pic{display:block;width:min(100%,38vh,270px);aspect-ratio:4/5;margin:12px auto;border:3px solid var(--ink);border-radius:16px}
+#sX{position:absolute;right:10px;top:10px;width:46px;min-height:46px;padding:0 0 3px;font-size:26px;box-shadow:0 3px 0 var(--ink)}
+#wa{display:grid;place-items:center;min-height:56px;border-radius:18px;border:3px solid var(--ink);background:#1f7a4d;color:#fff;font:400 19px/1.1 "Mochiy Pop One",sans-serif;text-decoration:none;box-shadow:0 5px 0 var(--ink);margin-bottom:14px}
+#wa:focus-visible{outline:3px solid #fff;outline-offset:3px}#share .row button{font-size:15px;padding:0 16px}
+@media(max-width:520px){#bShare{width:100%}}@media(max-height:460px){#bShare{min-height:48px;font-size:17px}#pic{display:none}}
+</style>
+<section id="share" class="scr veil" hidden><div class="card">
+  <button id="sX" aria-label="Close">×</button>
+  <h2>Dare a friend to beat you</h2>
+  <canvas id="pic" width="1080" height="1350" role="img" aria-label="Your score picture"></canvas>
+  <a id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+  <div class="row"><button id="sPic">Share picture</button><button id="sCopy" class="quiet">Copy message</button></div>
+</div></section>
+
 <section id="gift" class="scr veil" hidden><div class="card">
   <button id="gX" aria-label="Close">×</button>
   <canvas id="gArt" role="img" aria-label="Gorro, wide awake and delighted, being handed a gift"></canvas>
@@ -502,7 +524,7 @@ const mult=()=>Math.min(5,1+Math.floor(G.streak/10));
 const say=(a,b,d=1.7)=>G.banner={a,b,t:0,d};
 const pop=(s,x,y,col='#fff',size=26)=>G.txt.push({s,x:clamp(x,100,W-100),y,col,size,t:0});
 function hud(){$('score').textContent=G.score.toLocaleString();$('mult').textContent=mult()>1?`×${mult()} streak ${G.streak}`:G.streak>2?`Streak ${G.streak}`:'';
- const n=Math.round(clamp(G.noise,0,100));$('fill').style.width=n+'%';$('fill').style.background=n>70?'#ff5a4d':n>38?'#ffb84d':'#8fd0c4';$('bar').setAttribute('aria-valuenow',n);$('mood').textContent=n>70?'About to wake!':n>38?'Stirring…':'Fast asleep'}
+ const n=Math.round(clamp(G.noise,0,100));$('fill').style.width=n+'%';$('fill').style.background=n>70?'#ff5a4d':n>38?'#ffb84d':'#8fd0c4';$('bar').setAttribute('aria-valuenow',n);$('mood').textContent=n>70?'About to wake!':n>38?'Stirring…':'Fast asleep';goal()}
 const late=()=>Math.max(0,G.t-80);
 const baseT=()=>lerp(2.15,1.08,1-Math.exp(-G.t/60))*Math.max(.72,1-late()*.0011), gapT=()=>lerp(1.25,.46,1-Math.exp(-G.t/62))*Math.max(.68,1-late()*.0013);
 
@@ -579,7 +601,7 @@ function stepPlay(dt){
  hud();if(G.noise>=100)wake()
 }
 function wake(){G.st='wake';G.wt=0;G.ev=null;G.wind=0;G.drops=[];G.rd=0;keysOff()}
-function finish(quit){const old=best;G.st='over';$('hud').hidden=true;$('skip').hidden=true;const nb=G.score>best;if(nb){best=G.score;try{localStorage.setItem('gorro.best',best)}catch(e){}}
+function finish(quit){const old=best;G.st='over';$('hud').hidden=true;$('skip').hidden=true;const nb=G.score>best;R0={s:G.score,t:G.t,n:G.caught,k:G.top};show('versus',beat>0);if(beat)$('versus').textContent=G.score>beat?`You beat your friend’s ${beat.toLocaleString()}!`:`${(beat-G.score+1).toLocaleString()} more to beat your friend`;if(nb){best=G.score;try{localStorage.setItem('gorro.best',best)}catch(e){}}
  const s=G.score;$('rank').textContent=s<250?'Butterfingers':s<900?'Quiet toes':s<2200?'Plate whisperer':s<5000?'Midnight juggler':'Silent legend';$('big').textContent=s.toLocaleString();$('bestL').textContent=nb?'New best score':'Best '+best.toLocaleString();
  const tm=Math.floor(G.t),m=Math.floor(tm/60);$('stats').innerHTML=[[G.caught,'caught'],[G.top,'best streak'],[m+':'+String(tm%60).padStart(2,'0'),'survived'],['×'+Math.min(5,1+Math.floor(G.top/10)),'multiplier']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
  askMaybe(quit===true,nb&&old>0);$('over').hidden=false;$('bAgain').focus({preventScroll:true})}
@@ -682,11 +704,39 @@ function wakeScene(dt){
 /* ---------- flow ---------- */
 const show=(id,v)=>$(id).hidden=!v;
 function startIntro(){reset();G.snap=false;once.clear();G.st='intro';G.it=0;for(const k of['title','over','how','hud'])show(k,false);show('skip',true);seen=true}
-function startPlay(){reset();once.clear();G.st='play';for(const k of['title','over','how','skip'])show(k,false);show('hud',true);G.x=G.tx=seen&&G.it?clamp(PX0+130,0,W):cx;G.it=0;say('Catch them!',touch?'Slide your thumb, or tap a spot':'Mouse or arrow keys',1.8);cv.focus?.()}
+function startPlay(){won=false;reset();once.clear();G.st='play';for(const k of['title','over','how','skip'])show(k,false);show('hud',true);G.x=G.tx=seen&&G.it?clamp(PX0+130,0,W):cx;G.it=0;say('Catch them!',touch?'Slide your thumb, or tap a spot':'Mouse or arrow keys',1.8);cv.focus?.()}
 function pause(v=true){if(v&&G.st==='play'){G.st='pause';keysOff();$('howT').textContent='Paused';$('bBack').textContent='Keep going';show('bQuit',true);show('how',true);$('bBack').focus({preventScroll:true})}else if(!v&&G.st==='pause'){G.st='play';show('how',false)}}
 if(touch)$('ctl').textContent='Slide your thumb anywhere, or tap where Santa should run.';
 $('bPlay').onclick=()=>{initA();startIntro()};$('bIntro').onclick=()=>{initA();startIntro()};$('bAgain').onclick=()=>{initA();startPlay()};
 $('skip').onclick=()=>G.st==='wake'?finish():startPlay();
+/* ---------- challenge a friend ----------
+   The link carries only a score (?beat=547). Whoever opens it is dared to beat that number. */
+const HOME='https://gorro.dixoncreates.in/',hosted=/claude/.test(location.hostname);
+let beat=0,won=false,R0={s:0,t:0,n:0,k:0};try{beat=clamp(parseInt(new URLSearchParams(location.search).get('beat'),10)||0,0,9999999)}catch(e){}
+if(beat){$('dare').textContent=`A friend scored ${beat.toLocaleString()}. Beat it!`;show('dare',true)}
+const goal=()=>{if(!beat)return;$('goal').textContent=won?'Friend beaten!':'Beat '+beat.toLocaleString();if(!won&&G.score>beat&&G.st==='play'){won=true;say('You beat your friend!','Now keep going');sfx.bank()}};
+const clockT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const dareText=()=>`🤫 I kept Gorro asleep for ${clockT(R0.t)} and scored ${R0.s.toLocaleString()}!\n${'🍽️'.repeat(clamp(Math.ceil(R0.n/10),1,8))}💥\nCan you beat me? ${HOME}?beat=${R0.s}`;
+function picture(){const w=W,e=$('pic');c=e.getContext('2d');c.setTransform(1,0,0,1,0,0);c.lineJoin=c.lineCap='round';W=1080; // drawn at a fixed 1080 x 1350, whatever the screen
+ const wood=['#9c6240','#935a3a','#a56a45','#8d5437'];for(let i=0;i<13;i++){c.fillStyle=wood[i%4];c.fillRect(i*86,0,87,1050);c.fillStyle='#4f2a26';c.fillRect(i*86,0,5,1050)}
+ let g=c.createLinearGradient(0,0,0,1050);g.addColorStop(0,'#2b1230f0');g.addColorStop(.55,'#2b123055');g.addColorStop(1,'#2b123088');c.fillStyle=g;c.fillRect(0,0,1080,1050);
+ c.fillStyle='#754230';c.fillRect(0,1010,1080,340);c.fillStyle='#4f2a26';for(let i=0;i<5;i++)c.fillRect(0,1010+i*72,1080,5);
+ for(let i=0;i<=16;i++)E(i*68,26+Math.sin(i*.8)**2*16,11,15,['#e0413f','#ffcf5c','#63b89f','#fff3cf'][i%4],4);
+ glow(540,820,560,'rgba(255,200,110,','.4');
+ T('Shhh, Gorro’s asleep',540,112,58,'#fff',16,-.02);T(R0.s.toLocaleString(),540,262,Math.min(190,900/String(R0.s).length),'#ffcf5c',30);
+ T(`Kept him asleep for ${clockT(R0.t)}`,540,398,46,'#fff',14);
+ at(540,1180,()=>giant(1,'sleep',0),1.72);T('Z',850,600,70,'#cfe6ff',14,.2);T('Z',930,520,50,'#cfe6ff',12,.2);
+ at(200,1262,()=>{E(0,4,86,14,'#1c123066',0);santa(0,0,{mood:'happy',pose:'basket',s:1.55,pile:[{k:'cup',x:-26,y:-4,r:-.2},{k:'plate',x:8,y:-14,r:.2},{k:'teapot',x:34,y:-4,r:.1}]})});
+ R(330,1196,712,126,30,'#e0413f',9);T('Can you beat me?',686,1238,50,'#fff',0);T('gorro.dixoncreates.in',686,1292,34,'#ffe9b0',0);
+ W=w;c=main}
+$('bShare').onclick=()=>{clearTimeout(askT);picture();$('wa').href='https://wa.me/?text='+encodeURIComponent(dareText());$('sCopy').textContent='Copy message';show('share',true);$('share').scrollTop=0};
+$('sX').onclick=()=>show('share',false);
+$('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(dareText());$('sCopy').textContent='Copied!'}catch(e){$('sCopy').textContent='Couldn’t copy'}};
+show('sPic',!hosted); // the picture can't leave the claude.ai preview, only the real site
+$('sPic').onclick=()=>$('pic').toBlob(async b=>{if(!b)return;const f=new File([b],'gorro-score.png',{type:'image/png'});
+ if(touch&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:dareText()})}catch(e){}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('sPic').textContent='Picture saved'},'image/png');
+
 /* ---------- the gift card, shown by itself at good moments ----------
    The gold gift button is on every results screen. The full card also opens by itself, right after Gorro's
    happy ending: after a first round of 45+ seconds, otherwise after round 2 (20+ seconds).
@@ -702,7 +752,7 @@ function askMaybe(quit,newBest){
  const well=newBest||G.top>=12||G.t>=45,due=!love.asks?(love.runs===1?G.t>=45:G.t>=20):love.runs-love.run>=3&&well&&G.t>=20&&(love.asks<6?gap>6e5&&love.n<2:gap>6048e5);
  if(love.done||!due)return;
  const why=newBest?`${G.score.toLocaleString()}, your best night yet! `:G.top>=12?`${G.top} catches in a row! `:G.t>=45?'What a long, quiet night! ':'';
- askT=setTimeout(()=>{if(G.st!=='over'||$('over').hidden)return;love.asks++;love.n++;love.at=Date.now();love.run=love.runs;keep();sfx.bank();openGift(why)},1100)}
+ askT=setTimeout(()=>{if(G.st!=='over'||$('over').hidden||!$('share').hidden)return;love.asks++;love.n++;love.at=Date.now();love.run=love.runs;keep();sfx.bank();openGift(why)},1100)}
 /* the gifts: name, line shown with the QR, drawing (wrapped boxes that grow with the amount) */
 const box=(w,h,col,dk,rib,rd)=>{const x=w/2,t=-h;R(-x,t,w,h,5,col);c.fillStyle=dk;c.fillRect(x*.35,t+2,x*.65-2,h-4);c.fillStyle=rib;c.fillRect(-w*.09,t+1,w*.18,h-2);c.fillStyle=rd;c.fillRect(w*.03,t+1,w*.06,h-2);
  const l=Math.max(9,h*.24);R(-x-4,t-l*.7,w+8,l,4,col);c.fillStyle=rib;c.fillRect(-w*.09,t-l*.7+2,w*.18,l-4);const b=w*.34,y=t-l*.7;F(`M0 ${y}Q${-b*1.1} ${y-b*1.15} ${-b} ${y-b*.25}Q${-b*.8} ${y+b*.18} 0 ${y}Q${b*1.1} ${y-b*1.15} ${b} ${y-b*.25}Q${b*.8} ${y+b*.18} 0 ${y}Z`,rib,3.5);E(0,y-1,w*.075,w*.065,rib,3)},
