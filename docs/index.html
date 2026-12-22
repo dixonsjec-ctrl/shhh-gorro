@@ -703,12 +703,15 @@ function askMaybe(quit,newBest){
  if(love.done||!due)return;
  const why=newBest?`${G.score.toLocaleString()}, your best night yet! `:G.top>=12?`${G.top} catches in a row! `:G.t>=45?'What a long, quiet night! ':'';
  askT=setTimeout(()=>{if(G.st!=='over'||$('over').hidden)return;love.asks++;love.n++;love.at=Date.now();love.run=love.runs;keep();sfx.bank();openGift(why)},1100)}
-/* the gifts: name, line shown with the QR, drawing */
+/* the gifts: name, line shown with the QR, drawing (wrapped boxes that grow with the amount) */
+const box=(w,h,col,dk,rib,rd)=>{const x=w/2,t=-h;R(-x,t,w,h,5,col);c.fillStyle=dk;c.fillRect(x*.35,t+2,x*.65-2,h-4);c.fillStyle=rib;c.fillRect(-w*.09,t+1,w*.18,h-2);c.fillStyle=rd;c.fillRect(w*.03,t+1,w*.06,h-2);
+ const l=Math.max(9,h*.24);R(-x-4,t-l*.7,w+8,l,4,col);c.fillStyle=rib;c.fillRect(-w*.09,t-l*.7+2,w*.18,l-4);const b=w*.34,y=t-l*.7;F(`M0 ${y}Q${-b*1.1} ${y-b*1.15} ${-b} ${y-b*.25}Q${-b*.8} ${y+b*.18} 0 ${y}Q${b*1.1} ${y-b*1.15} ${b} ${y-b*.25}Q${b*.8} ${y+b*.18} 0 ${y}Z`,rib,3.5);E(0,y-1,w*.075,w*.065,rib,3)},
+ spark=(x,y,z)=>at(x,y,()=>F('M0-10L2.5-2.5L10 0L2.5 2.5L0 10L-2.5 2.5L-10 0L-2.5-2.5Z','#ffcf5c',2.4),z);
 const GIFTS={
- 29:['Cutting chai','A hot cutting chai',()=>{L('M-6-34q-7-8 0-15t0-13M9-34q-7-8 0-15t0-13',4,'#c9a27e');const b='M-23-28H23L17 32Q0 38-17 32Z';F(b,'#c9793f');shade(b,'M4-34H40V50H0Z','#a85c2c');F('M-23-28H23L22-17H-22Z','#f3dcc0',0);F(b,null);for(const x of[-11,0,11])L(`M${x}-14L${x*.8} 30`,2.5,'#ffffff55')}],
- 49:['Samosa plate','A plate of hot samosas',()=>{E(0,24,46,13,'#fbf6ec');E(0,22,32,8,'#e3d8cc',0);for(const[x,y,a]of[[-15,2,-.12],[16,6,.16]])at(x,y,()=>{const b='M0-32Q20-6 27 17Q0 27-27 17Q-20-6 0-32Z';F(b,'#e7a94f');shade(b,'M3-40Q14 0 8 30H50V-40Z','#c98434');L('M-20 13q5-5 8 0t8 0 8 0 8 0 7-1',3,'#a8662a')},.86,a);F('M34 14q10-12 14 0q-2 9-14 6Z','#5d9a5c',2.5)}],
- 69:['Plum cake','A slice of Christmas plum cake',()=>{const b='M-36-4L26-22L38 0V26L-36 26Z';F(b,'#7d4037');shade(b,'M-40 12H50V40H-40Z','#643028');F('M-36-4L26-22L38 0L36 6Q28 14 20 6Q12 14 4 6Q-6 15-14 6Q-26 14-36 4Z','#fff6ee');for(const[x,y]of[[-22,17],[-4,20],[12,15],[27,19]])E(x,y,3.6,3.2,x%4?'#e0a052':'#c22f35',0);F('M2-22q-16-13-22-2q8 10 22 2q16-13 20-3q-7 11-20 3Z','#5d9a5c',2.5);E(0,-24,5.5,5.5,'#e0413f',2.5)}],
- 0:['Surprise gift','A surprise from you',()=>at(0,36,()=>gift(1.05))]};
+ 29:['Mini gift','A mini gift',()=>at(0,44,()=>box(40,31,'#e0413f','#b52b38','#fff6ee','#d9dcee'))],
+ 49:['Small gift','A small gift',()=>at(0,44,()=>box(62,46,'#4fa08a','#3a7f70','#ffcf5c','#e0a83c'))],
+ 69:['Big gift','A big gift',()=>at(0,44,()=>box(94,64,'#8a6bc0','#6a4d9e','#ff9fb0','#e07f93'))],
+ 0:['Surprise gift','A surprise gift',()=>{at(0,44,()=>box(74,57,'#ffcf5c','#e0a83c','#e0413f','#b52b38'));T('?',-21,16,33,'#fff',6,-.08);spark(-50,-22,.95);spark(50,-14,1.2);spark(48,24,.7)}]};
 const draw=(e,a,z)=>{c=e.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,e.width,e.height);c.lineJoin=c.lineCap='round';c.translate(e.width/2,e.height*.6);c.scale(z,z);GIFTS[a][2]();c=main};
 function setAmt(a){const[n,d]=QR[a];$('qr').innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="UPI QR code${a?' for ₹'+a:', you choose the amount'}"><path fill="#000" d="${d}"/></svg>`;$('pay').href=LINK+(a?'&am='+a:'');
  $('gFor').textContent=GIFTS[a][1];$('gHow').textContent=(a?'₹'+a:'Any amount you like')+(touch?', sent by UPI.':'. Scan with any UPI app to send it.');draw($('gPic'),a,1.55);
