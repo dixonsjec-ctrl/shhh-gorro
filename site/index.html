@@ -36,12 +36,13 @@ h1{font-size:clamp(40px,5vw,84px)}.ht>p{font-size:clamp(20px,1.6vw,25px);line-he
 .shops{display:grid;gap:12px;max-width:460px}
 .shop{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:70px;padding:16px 26px 13px;border-radius:14px;font:800 25px/1 var(--ui);letter-spacing:-.01em;text-decoration:none;background:var(--paper);color:#1a0b05;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s}
 .shop span{font:600 17px/1 var(--ui);letter-spacing:0;opacity:.75}.shop img{height:30px;width:auto}.shop:hover{background:#fff1d6;transform:translateY(-3px)}.shop:active{transform:scale(.98)}
-@media (max-width:760px),(max-aspect-ratio:4/5){.hero{align-items:stretch;grid-template-rows:1fr;min-height:max(100svh,640px)}.hero canvas{height:calc(100% - 200px)}
+@media (max-width:600px),(max-aspect-ratio:4/5){.hero{align-items:stretch;grid-template-rows:1fr;min-height:max(100svh,640px)}.hero canvas{height:calc(100% - 200px)}
 .hero::after{background:linear-gradient(180deg,#050203cc 0,#05020355 22%,transparent 34%),linear-gradient(0deg,#0a0705 205px,transparent 330px)}
 .ht{width:auto;padding:26px 20px 20px;display:flex;flex-direction:column}h1{font-size:clamp(30px,8.7vw,64px);text-align:center}.ht>p{font-size:18px;line-height:1.3;margin:8px auto 0;text-align:center;max-width:20em}.shops{margin-top:auto;max-width:none;gap:10px}.shop{min-height:60px;font-size:22px;padding:14px 22px 11px}.shop span{font-size:16px}}
+@media (min-width:601px) and (max-height:480px){.ht{padding-block:18px}.ht>p{display:none}h1{font-size:30px;margin-bottom:14px}.shops{gap:8px}.shop{min-height:54px;padding-block:10px}}
 @media (min-width:600px) and (max-aspect-ratio:4/5){h1{font-size:6.4vw}}
 @media (min-width:600px) and (max-aspect-ratio:4/5) and (min-aspect-ratio:18/25){.ht>p{display:none}}
-@media (max-width:760px) and (max-height:740px){.ht>p{display:none}.hero canvas{height:calc(100% - 170px)}.ht{padding-top:18px}}
+@media (max-width:600px) and (max-height:740px){.ht>p{display:none}.hero canvas{height:calc(100% - 170px)}.ht{padding-top:18px}}
 </style>
 <section class="hero"><canvas id="hc" role="img" aria-label="The book What Real Travel Feels Like by Dixon C, standing on a dark table in ember light"></canvas>
 <div class="ht"><h1>What Real Travel Feels Like</h1><p>Empty beaches at 4 AM, strangers who became unforgettable, and plans that fell apart.</p><div class="shops" data-shops="hero"></div></div></section>
