@@ -1,0 +1,5 @@
+build/
+firebase.json
+firestore.rules
+.sdk.json
+.firebase/

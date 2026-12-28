@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function owner() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email == '__OWNER__'; }
+    function txt(v, n) { return v is string && v.size() <= n; }
+    match /events/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['type','store','place','src','dev','sid','back','at'])
+        && request.resource.data.keys().hasAll(['type','store','place','src','dev','sid','back','at'])
+        && request.resource.data.type in ['visit','click','rate']
+        && request.resource.data.store in ['','amazon','flipkart','notionpress']
+        && txt(request.resource.data.place, 20) && txt(request.resource.data.src, 30)
+        && request.resource.data.dev in ['mobile','tablet','desktop'] && txt(request.resource.data.sid, 16)
+        && request.resource.data.back is bool && request.resource.data.at == request.time;
+      allow read, delete: if owner();
+    }
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['rating','text','name','consent','approved','src','at'])
+        && request.resource.data.keys().hasAll(['rating','text','name','consent','approved','src','at'])
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && txt(request.resource.data.text, 1000) && txt(request.resource.data.name, 40)
+        && request.resource.data.consent is bool && request.resource.data.approved == false
+        && txt(request.resource.data.src, 30) && request.resource.data.at == request.time;
+      allow read: if resource.data.approved == true || owner();
+      allow update: if owner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved']);
+      allow delete: if owner();
+    }
+  }
+}
