@@ -4,11 +4,11 @@ const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Obje
 /* store buttons */
 for(const box of document.querySelectorAll('[data-shops]'))for(const s of BOOK.shops){const a=el('a',{className:'shop',href:s.url,target:'_blank',rel:'noopener'}),n=el('strong',{textContent:s.name});n.style.fontWeight=700;const logo=(BOOK.logos||[]).find(f=>f.startsWith(s.id+'.'));if(logo){a.append(el('img',{src:'logos/'+logo,alt:s.name}));a.ariaLabel='Buy on '+s.name}else a.append(n);a.append(el('span',{textContent:s.note}));a.addEventListener('click',()=>Track.ev('click',s.id,box.dataset.shops));box.append(a)}
 /* the book turns with the cursor, or sways gently on phones */
-const tall=()=>innerWidth<=760||innerWidth<innerHeight,set=tall()?'m':'d',HN=25,A=Array(HN).fill(null),c=$('hc');let dirty=true,hl=-1,px=0,tx=0;
+const tall=()=>matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').matches,set=tall()?'m':'d',HN=25,A=Array(HN).fill(null),c=$('hc');let dirty=true,hl=-1,px=0,tx=0;
 const get=i=>{const im=new Image();im.onload=()=>{A[i]=im;dirty=true};im.src=`seq/${set}/h${String(i).padStart(2,'0')}.webp`};
 get(12);addEventListener('load',()=>{for(let i=0;i<HN;i++)if(i!==12)get(i)});
 const near=i=>{for(let d=0;d<HN;d++){if(A[i-d])return A[i-d];if(A[i+d])return A[i+d]}};
-const paint=im=>{if(!im)return;const k=Math.min(1.5,devicePixelRatio||1),W=Math.round(c.clientWidth*k),h=Math.round(c.clientHeight*k);if(c.width!==W||c.height!==h){c.width=W;c.height=h}const s=Math.max(W/im.width,h/im.height),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,(W-im.width*s)/2,(h-im.height*s)*(set==='m'?.75:.5),im.width*s,im.height*s)};
+const paint=im=>{if(!im)return;const k=Math.min(1.5,devicePixelRatio||1),W=Math.round(c.clientWidth*k),h=Math.round(c.clientHeight*k);if(c.width!==W||c.height!==h){c.width=W;c.height=h}const s=Math.max(W/im.width,h/im.height),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,set==='m'?(W-im.width*s)/2:Math.min((W-im.width*s)/2,W*.98-im.width*s*.79),(h-im.height*s)*(set==='m'?.75:.5),im.width*s,im.height*s)};
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')tx=(e.clientX/innerWidth-.5)*2},{passive:true});addEventListener('resize',()=>dirty=true);
 const hov=matchMedia('(hover:hover)').matches,tick=t=>{requestAnimationFrame(tick);if(scrollY>innerHeight)return;const to=still?0:hov&&tx?tx:Math.sin(t/2600)*.42;px+=(to-px)*.06;const i=Math.round(cl((px+1)/2)*(HN-1));if(i!==hl||dirty){hl=i;dirty=false;paint(near(i))}};requestAnimationFrame(tick);
 /* rating */
