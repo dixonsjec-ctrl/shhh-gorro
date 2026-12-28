@@ -6,7 +6,7 @@ window.BOOK={
     {id:'notionpress',name:'Notion Press',url:'https://notionpress.com/in/read/what-real-travel-feels-like',note:'₹333'}
   ],
   icon:'heart', // 'heart' or 'star'
-  logos:[],     // filled by deploy.sh from the logos folder
+  logos:["amazon.svg","flipkart.svg","notionpress.webp"],     // filled by deploy.sh from the logos folder
   firebase:null,
   owner:''
 };

@@ -2,15 +2,18 @@
 const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...c);return e};
 /* store buttons */
-for(const box of document.querySelectorAll('[data-shops]'))for(const s of BOOK.shops){const a=el('a',{className:'shop',href:s.url,target:'_blank',rel:'noopener'}),n=el('strong',{textContent:s.name});n.style.fontWeight=700;const logo=(BOOK.logos||[]).find(f=>f.startsWith(s.id+'.'));if(logo){a.append(el('img',{src:'logos/'+logo,alt:s.name}));a.ariaLabel='Buy on '+s.name}else a.append(n);a.append(el('span',{textContent:s.note}));a.addEventListener('click',()=>Track.ev('click',s.id,box.dataset.shops));box.append(a)}
-/* the book turns with the cursor, or sways gently on phones */
-const tall=()=>matchMedia('(max-width:600px),(max-aspect-ratio:4/5)').matches,set=tall()?'m':'d',HN=25,A=Array(HN).fill(null),c=$('hc');let dirty=true,hl=-1,px=0,tx=0;
-const get=i=>{const im=new Image();im.onload=()=>{A[i]=im;dirty=true};im.src=`seq/${set}/h${String(i).padStart(2,'0')}.webp`};
-get(12);addEventListener('load',()=>{for(let i=0;i<HN;i++)if(i!==12)get(i)});
+for(const box of document.querySelectorAll('[data-shops]'))for(const s of BOOK.shops){const a=el('a',{className:'shop',href:s.url,target:'_blank',rel:'noopener'}),logo=(BOOK.logos||[]).find(f=>f.startsWith(s.id+'.'));if(logo)a.append(el('img',{src:'logos/'+logo,alt:''}));a.append(el('span',{textContent:s.name}));a.ariaLabel='Buy on '+s.name;a.addEventListener('click',()=>Track.ev('click',s.id,box.dataset.shops));box.append(a)}
+/* the first page and the rating open on top of the book */
+for(const d of document.querySelectorAll('dialog')){d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})}
+const open=d=>{d.showModal();d.scrollTop=0};$('bk').onclick=$('pk').onclick=()=>open($('pg'));$('or').onclick=()=>open($('rt'));
+/* the book turns with the cursor, or sways gently on phones. It always sits inside the #bk slot, on the centre line. */
+const wide=matchMedia('(min-aspect-ratio:18/25)'),HN=25,A=Array(HN).fill(null),c=$('hc');let set,G,dirty=true,hl=-1,px=0,tx=0;
+const get=i=>{const im=new Image(),s=set;im.onload=()=>{if(s===set){A[i]=im;dirty=true}};im.src=`seq/${s}/h${String(i).padStart(2,'0')}.webp?2`},pickSet=all=>{set=wide.matches?'d':'m';G=wide.matches?{y:.4708,h:.52}:{y:.4705,h:.462};A.fill(null);get(12);if(all)rest()},rest=()=>{for(let i=0;i<HN;i++)if(i!==12)get(i)};
+pickSet();addEventListener('load',rest);wide.addEventListener('change',()=>pickSet(true));
 const near=i=>{for(let d=0;d<HN;d++){if(A[i-d])return A[i-d];if(A[i+d])return A[i+d]}};
-const paint=im=>{if(!im)return;const k=Math.min(1.5,devicePixelRatio||1),W=Math.round(c.clientWidth*k),h=Math.round(c.clientHeight*k);if(c.width!==W||c.height!==h){c.width=W;c.height=h}const s=Math.max(W/im.width,h/im.height),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,set==='m'?(W-im.width*s)/2:Math.min((W-im.width*s)/2,W*.98-im.width*s*.79),(h-im.height*s)*(set==='m'?.75:.5),im.width*s,im.height*s)};
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse')tx=(e.clientX/innerWidth-.5)*2},{passive:true});addEventListener('resize',()=>dirty=true);
-const hov=matchMedia('(hover:hover)').matches,tick=t=>{requestAnimationFrame(tick);if(scrollY>innerHeight)return;const to=still?0:hov&&tx?tx:Math.sin(t/2600)*.42;px+=(to-px)*.06;const i=Math.round(cl((px+1)/2)*(HN-1));if(i!==hl||dirty){hl=i;dirty=false;paint(near(i))}};requestAnimationFrame(tick);
+const paint=im=>{if(!im)return;const k=Math.min(2,devicePixelRatio||1),W=Math.round(c.clientWidth*k),H=Math.round(c.clientHeight*k);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const r=$('bk').getBoundingClientRect(),cy=(r.top+r.height/2)*k,bh=Math.min(r.height,innerWidth*.74*1.5)*k*.98,s=Math.max(W/im.width,cy/(G.y*im.height),(H-cy)/((1-G.y)*im.height),bh/(G.h*im.height)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,(W-im.width*s)/2,cy-G.y*im.height*s,im.width*s,im.height*s)};
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')tx=(e.clientX/innerWidth-.5)*2},{passive:true});addEventListener('resize',()=>dirty=true);document.fonts.ready.then(()=>dirty=true);
+const hov=matchMedia('(hover:hover)').matches,tick=t=>{requestAnimationFrame(tick);if(document.querySelector('dialog[open]')&&!dirty)return;const to=still?0:hov&&tx?tx:Math.sin(t/2400)*.75;px+=(to-px)*.06;const i=Math.round(cl((px+1)/2)*(HN-1));if(i!==hl||dirty){hl=i;dirty=false;paint(near(i))}};requestAnimationFrame(tick);
 /* rating */
 const SH={heart:'M12 20.4C5.2 15.6 2.6 12.5 2.6 8.9 2.6 6.1 4.8 4 7.4 4c1.9 0 3.6 1 4.6 2.7C13 5 14.7 4 16.6 4c2.6 0 4.8 2.1 4.8 4.9 0 3.6-2.6 6.7-9.4 11.5z',star:'M12 2.8l2.8 5.9 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3.1 1.1-6.4L2.8 9.6l6.4-.9z'}[BOOK.icon],word=BOOK.icon==='star'?'star':'heart';
 const ASK={5:'That means a lot. What stayed with you?',4:'I’m glad. What did you enjoy most?',3:'Fair. What worked, and what didn’t?',2:'Thank you for being honest. What fell short?',1:'Thank you for being honest. What went wrong?'};
