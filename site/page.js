@@ -1,4 +1,6 @@
 {
+/* a saved copy of the older page fetches the new one, once */
+if(!document.getElementById('pk')){let r;try{r=sessionStorage.getItem('fresh');sessionStorage.setItem('fresh','1')}catch(e){r=1}if(!r)location.reload();throw 0}
 const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...c);return e};
 /* store buttons */
